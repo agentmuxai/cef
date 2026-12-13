@@ -22,6 +22,9 @@ AlloyTabInterface::AlloyTabInterface(content::WebContents* contents)
   tabs::TabLookupFromWebContents::CreateForWebContents(contents, this);
   CreateSessionServiceTabHelper(contents);
   SetSessionId(sessions::SessionTabHelper::IdForTab(contents).id());
+  // AgentMux: no Chrome browser autofill on a CEF tab (see the
+  // agentmux_tab_features_autofill_off patch).
+  tab_features_->set_skip_browser_autofill();
   tab_features_->Init(*this, GetProfile());
 
   // Support visited links. The HistoryTabHelper object is created in

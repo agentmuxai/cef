@@ -1,0 +1,68 @@
+diff --git chrome/browser/ui/tabs/public/tab_features.h chrome/browser/ui/tabs/public/tab_features.h
+index d923d11..35bad02 100644
+--- chrome/browser/ui/tabs/public/tab_features.h
++++ chrome/browser/ui/tabs/public/tab_features.h
+@@ -445,6 +445,13 @@ class TabFeatures {
+   // Called exactly once to initialize features.
+   void Init(TabInterface& tab, Profile* profile);
+ 
++  // AgentMux: an embedder with no Chrome Browser window (CEF's Alloy style)
++  // does not want Chrome's browser autofill: its client expects the Chrome
++  // save and fill UI, and it sees every form the embedder shows. Call before
++  // Init(); the autofill client, and the password manager client that goes
++  // with it, are then not attached to the tab's contents.
++  void set_skip_browser_autofill() { skip_browser_autofill_ = true; }
++
+   static ui::UserDataFactoryWithOwner<TabInterface>&
+   GetUserDataFactoryForTesting();
+ 
+@@ -453,6 +460,7 @@ class TabFeatures {
+   void InitWebContentsFeatures(TabInterface& tab, Profile* profile);
+ 
+   bool initialized_ = false;
++  bool skip_browser_autofill_ = false;
+ 
+   // Returns the factory used to create owned components.
+   static ui::UserDataFactoryWithOwner<TabInterface>& GetUserDataFactory();
+diff --git chrome/browser/ui/tabs/tab_features.cc chrome/browser/ui/tabs/tab_features.cc
+index fcd8f16..2e5af39 100644
+--- chrome/browser/ui/tabs/tab_features.cc
++++ chrome/browser/ui/tabs/tab_features.cc
+@@ -445,11 +445,13 @@ void TabFeatures::Init(TabInterface& tab, Profile* profile) {
+ 
+   infobars::ContentInfoBarManager::CreateForWebContents(tab.GetContents());
+ 
+-  autofill::AutofillClientProvider& autofill_client_provider =
+-      autofill::AutofillClientProviderFactory::GetForProfile(profile);
+-  autofill_client_provider.CreateClientForWebContents(tab.GetContents());
+-  if (!autofill_client_provider.uses_platform_autofill()) {
+-    ChromePasswordManagerClient::CreateForWebContents(tab.GetContents());
++  if (!skip_browser_autofill_) {
++    autofill::AutofillClientProvider& autofill_client_provider =
++        autofill::AutofillClientProviderFactory::GetForProfile(profile);
++    autofill_client_provider.CreateClientForWebContents(tab.GetContents());
++    if (!autofill_client_provider.uses_platform_autofill()) {
++      ChromePasswordManagerClient::CreateForWebContents(tab.GetContents());
++    }
+   }
+ 
+   CreateSubresourceFilterWebContentsHelper(tab.GetContents());
+@@ -1555,11 +1557,13 @@ void TabFeatures::WillDiscardContents(tabs::TabInterface* tab,
+ 
+   infobars::ContentInfoBarManager::CreateForWebContents(new_contents);
+ 
+-  autofill::AutofillClientProvider& autofill_client_provider =
+-      autofill::AutofillClientProviderFactory::GetForProfile(profile);
+-  autofill_client_provider.CreateClientForWebContents(new_contents);
+-  if (!autofill_client_provider.uses_platform_autofill()) {
+-    ChromePasswordManagerClient::CreateForWebContents(new_contents);
++  if (!skip_browser_autofill_) {
++    autofill::AutofillClientProvider& autofill_client_provider =
++        autofill::AutofillClientProviderFactory::GetForProfile(profile);
++    autofill_client_provider.CreateClientForWebContents(new_contents);
++    if (!autofill_client_provider.uses_platform_autofill()) {
++      ChromePasswordManagerClient::CreateForWebContents(new_contents);
++    }
+   }
+ 
+   CreateSubresourceFilterWebContentsHelper(new_contents);
