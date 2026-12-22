@@ -66,7 +66,7 @@ index d9c2776a57968cffbb0c73a3412f603fe8dab504..a01ec52f7f91621b55f2885236f29250
  
  void BrowserCommandController::InitCommandState() {
 diff --git chrome/browser/ui/toolbar/app_menu_model.cc chrome/browser/ui/toolbar/app_menu_model.cc
-index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7eb13425d8 100644
+index de96cb29ea772d444279c32c7a903e73274677a7..06805405a69ca2cf4f315bfa773204ff3ea96d37 100644
 --- chrome/browser/ui/toolbar/app_menu_model.cc
 +++ chrome/browser/ui/toolbar/app_menu_model.cc
 @@ -204,6 +204,10 @@
@@ -80,7 +80,7 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7e
  using base::UserMetricsAction;
  using content::WebContents;
  
-@@ -824,18 +828,20 @@ FindAndEditSubMenuModel::FindAndEditSubMenuModel(
+@@ -827,22 +831,24 @@ FindAndEditSubMenuModel::FindAndEditSubMenuModel(
    AddItemWithStringIdAndVectorIcon(
        this, IDC_FIND, IDS_FIND,
        features::IsRoundedIconsEnabled() ? kFindInPageIcon : kSearchMenuOldIcon);
@@ -96,6 +96,10 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7e
 -                                   features::IsRoundedIconsEnabled()
 -                                       ? kContentPasteIcon
 -                                       : kPasteMenuOldIcon);
+-  SetElementIdentifierAt(GetIndexOfCommandId(IDC_CUT).value(),
+-                         AppMenuModel::kCutMenuItem);
+-  SetElementIdentifierAt(GetIndexOfCommandId(IDC_PASTE).value(),
+-                         AppMenuModel::kPasteMenuItem);
 +  if (delegate->IsCommandIdVisible(AppMenuModel::kEditMenuPlaceholder)) {
 +    AddSeparator(ui::NORMAL_SEPARATOR);
 +    AddItemWithStringIdAndVectorIcon(
@@ -109,11 +113,15 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7e
 +                                     features::IsRoundedIconsEnabled()
 +                                         ? kContentPasteIcon
 +                                         : kPasteMenuOldIcon);
++    SetElementIdentifierAt(GetIndexOfCommandId(IDC_CUT).value(),
++                           AppMenuModel::kCutMenuItem);
++    SetElementIdentifierAt(GetIndexOfCommandId(IDC_PASTE).value(),
++                           AppMenuModel::kPasteMenuItem);
 +  }
  }
  
  class SaveAndShareSubMenuModel : public ui::SimpleMenuModel {
-@@ -946,6 +952,57 @@ bool ArePromotionsEnabled() {
+@@ -953,6 +959,57 @@ bool ArePromotionsEnabled() {
    return local_state && local_state->GetBoolean(prefs::kPromotionsEnabled);
  }
  
@@ -171,7 +179,7 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7e
  }  // namespace
  
  ////////////////////////////////////////////////////////////////////////////////
-@@ -2092,7 +2149,7 @@ bool AppMenuModel::IsCommandIdChecked(int command_id) const {
+@@ -2099,7 +2156,7 @@ bool AppMenuModel::IsCommandIdChecked(int command_id) const {
    return false;
  }
  
@@ -180,7 +188,7 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7e
    GlobalError* error =
        GlobalErrorServiceFactory::GetForProfile(browser_->GetProfile())
            ->GetGlobalErrorByMenuItemCommandID(command_id);
-@@ -2115,6 +2172,30 @@ bool AppMenuModel::IsCommandIdEnabled(int command_id) const {
+@@ -2122,6 +2179,30 @@ bool AppMenuModel::IsCommandIdEnabled(int command_id) const {
    }
  }
  
@@ -211,7 +219,7 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7e
  bool AppMenuModel::IsCommandIdAlerted(int command_id) const {
    if (command_id == IDC_VIEW_PASSWORDS ||
        command_id == IDC_SHOW_PASSWORD_MANAGER) {
-@@ -2380,8 +2461,10 @@ void AppMenuModel::Build() {
+@@ -2387,8 +2468,10 @@ void AppMenuModel::Build() {
    SetElementIdentifierAt(GetIndexOfCommandId(IDC_CLEAR_BROWSING_DATA).value(),
                           kClearBrowsingDataMenuItem);
  
@@ -224,7 +232,7 @@ index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..45cda739f93e7f114f26c2d0a2b6ee7e
    AddSeparator(ui::NORMAL_SEPARATOR);
  
    AddItemWithStringIdAndVectorIcon(
-@@ -2573,6 +2656,11 @@ void AppMenuModel::Build() {
+@@ -2580,6 +2663,11 @@ void AppMenuModel::Build() {
    }
  #endif  // !BUILDFLAG(IS_CHROMEOS)
  
